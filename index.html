@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA FEED | Infinite News</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. NEON CYBERPUNK THEME --- */
+        :root {
+            --bg: #050505;
+            --glass: rgba(30, 30, 30, 0.6);
+            --border: rgba(255, 255, 255, 0.1);
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --text: #ffffff;
+            --gray: #8b9bb4;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(188, 19, 254, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 243, 255, 0.1) 0%, transparent 20%);
+            background-attachment: fixed;
+        }
+
+        /* --- 2. HEADER WITH GLOW --- */
+        nav {
+            background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--neon-blue), var(--neon-pink));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+            text-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+        }
+
+        /* Search Bar */
+        .search-box {
+            position: relative;
+        }
+        input {
+            background: #111;
+            border: 1px solid #333;
+            padding: 10px 15px;
+            padding-right: 40px;
+            border-radius: 50px;
+            color: white;
+            outline: none;
+            width: 180px;
+            transition: 0.3s;
+        }
+        input:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+            width: 250px;
+        }
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        /* --- 3. CATEGORY PILLS --- */
+        .categories {
+            display: flex;
+            gap: 12px;
+            padding: 15px 20px;
+            overflow-x: auto;
+            scrollbar-width: none; /* Firefox hide scrollbar */
+        }
+        .categories::-webkit-scrollbar { display: none; }
+
+        .pill {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            padding: 8px 20px;
+            border-radius: 100px;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.3s;
+            color: var(--gray);
+        }
+        
+        .pill:hover, .pill.active {
+            background: var(--neon-blue);
+            color: black;
+            font-weight: 600;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+            border-color: var(--neon-blue);
+        }
+
+        /* --- 4. WATERFALL MASONRY LAYOUT --- */
+        main {
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* The Magic CSS for Pinterest Layout */
+        .masonry-grid {
+            column-count: 4; /* 4 Columns on big screens */
+            column-gap: 20px;
+        }
+
+        .card {
+            background: #121212;
+            border: 1px solid #222;
+            border-radius: 16px;
+            margin-bottom: 20px; /* Space bottom */
+            break-inside: avoid; /* Don't cut card in half */
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-pink);
+            box-shadow: 0 10px 30px rgba(188, 19, 254, 0.15);
+            z-index: 2;
+        }
+
+        .card img {
+            width: 100%;
+            display: block;
+            border-bottom: 1px solid #222;
+        }
+
+        .card-content {
+            padding: 15px;
+        }
+
+        .badge {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--neon-blue);
+            margin-bottom: 8px;
+            display: block;
+            font-weight: 700;
+        }
+
+        .card h3 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            line-height: 1.4;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .card p {
+            font-size: 13px;
+            color: var(--gray);
+            line-height: 1.6;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-line-clamp: 4; /* Limit text lines */
+            line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: #555;
+            border-top: 1px solid #222;
+            padding-top: 10px;
+        }
+
+        .read-btn {
+            color: white;
+            text-decoration: none;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-pink));
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        /* --- 5. LOADING SKELETON (SHIMMER) --- */
+        .skeleton {
+            background: #1a1a1a;
+            height: 200px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            break-inside: avoid;
+            animation: shimmer 1.5s infinite linear;
+            background: linear-gradient(to right, #1a1a1a 8%, #2a2a2a 18%, #1a1a1a 33%);
+            background-size: 800px 104px;
+        }
+        @keyframes shimmer {
+            0% { background-position: -468px 0 }
+            100% { background-position: 468px 0 }
+        }
+
+        /* Floating Button */
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--text);
+            color: black;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255,255,255,0.2);
+            opacity: 0;
+            transition: 0.3s;
+            pointer-events: none;
+        }
+        .fab.show { opacity: 1; pointer-events: all; }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 1000px) { .masonry-grid { column-count: 3; } }
+        @media (max-width: 768px) { .masonry-grid { column-count: 2; } }
+        @media (max-width: 500px) { 
+            .masonry-grid { column-count: 1; } 
+            input:focus { width: 180px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">NOVA.</div>
+        <div class="search-box">
+            <input type="text" id="search-input" placeholder="Search..." onkeypress="handleEnter(event)">
+            <span class="search-icon" onclick="handleSearch()">🔍</span>
+        </div>
+    </nav>
+
+    <div class="categories">
+        <div class="pill active" onclick="loadCategory(this, 'general')">🔥 Trending</div>
+        <div class="pill" onclick="loadCategory(this, 'technology')">💻 Tech</div>
+        <div class="pill" onclick="loadCategory(this, 'business')">📈 Finance</div>
+        <div class="pill" onclick="loadCategory(this, 'sports')">🏏 Cricket</div>
+        <div class="pill" onclick="loadCategory(this, 'entertainment')">🎬 Cinema</div>
+        <div class="pill" onclick="loadCategory(this, 'science')">🚀 Space</div>
+        <div class="pill" onclick="loadCategory(this, 'health')">🧬 Health</div>
+    </div>
+
+    <main>
+        <div id="status-msg" style="text-align:center; color:gray; margin-bottom:20px; display:none;"></div>
+        <div id="news-container" class="masonry-grid">
+            </div>
+    </main>
+
+    <div class="fab" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">↑</div>
+
+    <script>
+        // ==========================================
+        // 🔴 PASTE YOUR NEWSAPI KEY HERE 🔴
+        // ==========================================
+        const apiKey = "6c9977c5486242f9a8ad46b33348d705";
+
+        const newsContainer = document.getElementById('news-container');
+        const statusMsg = document.getElementById('status-msg');
+
+        // Load trending on start
+        window.onload = () => loadCategory(document.querySelector('.pill'), 'general');
+
+        function loadCategory(element, category) {
+            // Update active pill
+            document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+            element.classList.add('active');
+            
+            fetchNews(category, false);
+        }
+
+        function handleEnter(e) {
+            if(e.key === 'Enter') handleSearch();
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('search-input').value;
+            if(query) {
+                // Remove active from pills
+                document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+                fetchNews(query, true);
+            }
+        }
+
+        async function fetchNews(query, isSearch) {
+            // 1. Show Skeleton Loading
+            newsContainer.innerHTML = ""; 
+            statusMsg.style.display = "none";
+            
+            // Add 8 fake skeletons
+            for(let i=0; i<8; i++) {
+                newsContainer.innerHTML += `<div class="skeleton"></div>`;
+            }
+
+            // 2. Build URL
+            let url;
+            if(isSearch) {
+                url = `https://newsapi.org/v2/everything?q=${query}&pageSize=100&sortBy=publishedAt&apiKey=${apiKey}`;
+            } else {
+                url = `https://newsapi.org/v2/top-headlines?country=in&category=${query}&pageSize=100&apiKey=${apiKey}`;
+            }
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                // Clear skeletons
+                newsContainer.innerHTML = "";
+
+                if(data.status === "error") {
+                    statusMsg.style.display = "block";
+                    statusMsg.innerHTML = "⚠️ Error: " + data.message;
+                    return;
+                }
+
+                if(data.totalResults === 0) {
+                    statusMsg.style.display = "block";
+                    statusMsg.innerHTML = "❌ No news found.";
+                    return;
+                }
+
+                // Filter removed articles
+                const articles = data.articles.filter(a => a.title !== "[Removed]");
+
+                articles.forEach(article => {
+                    // Calculate "Time Ago"
+                    const timeAgo = getTimeAgo(new Date(article.publishedAt));
+                    const img = article.urlToImage || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=500&auto=format&fit=crop&q=60';
+                    const source = article.source.name || "News";
+
+                    const html = `
+                        <div class="card">
+                            <img src="${img}" alt="News Image" onerror="this.src='https://via.placeholder.com/400x200?text=No+Image'">
+                            <div class="card-content">
+                                <span class="badge">${source}</span>
+                                <h3>${article.title}</h3>
+                                <p>${article.description || ''}</p>
+                                <div class="meta">
+                                    <span>🕒 ${timeAgo}</span>
+                                    <a href="${article.url}" target="_blank" class="read-btn">READ</a>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    newsContainer.innerHTML += html;
+                });
+
+            } catch (error) {
+                console.error(error);
+                statusMsg.style.display = "block";
+                statusMsg.innerHTML = "⚠️ Failed to fetch. (Use Localhost!)";
+            }
+        }
+
+        // Helper: Convert date to "2 hours ago"
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            let interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + " years ago";
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + " months ago";
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + " days ago";
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + " hrs ago";
+            interval = seconds / 60;
+            if (interval > 1) return Math.floor(interval) + " mins ago";
+            return "Just now";
+        }
+
+        // Handle Scroll Button Visibility
+        window.onscroll = function() {
+            const fab = document.querySelector('.fab');
+            if (document.body.scrollTop > 500 || document.documentElement.scrollTop > 500) {
+                fab.classList.add('show');
+            } else {
+                fab.classList.remove('show');
+            }
+        };
+    </script>
+</body>
+</html>
